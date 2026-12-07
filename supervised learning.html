@@ -1,0 +1,1528 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Supervised Learning | Spam Detection Lab</title>
+
+<style>
+:root {
+    --navy: #14213d;
+    --blue: #2563eb;
+    --light-blue: #eff6ff;
+    --green: #16a34a;
+    --light-green: #f0fdf4;
+    --red: #dc2626;
+    --light-red: #fef2f2;
+    --purple: #7c3aed;
+    --background: #f4f6fb;
+    --border: #e2e8f0;
+    --text: #1e293b;
+    --muted: #64748b;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    background: var(--background);
+    color: var(--text);
+}
+
+header {
+    background: linear-gradient(120deg, #14213d, #1e40af);
+    color: white;
+    padding: 25px 35px;
+}
+
+.header-inner {
+    max-width: 1450px;
+    margin: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.brand-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: rgba(255,255,255,.15);
+    display: grid;
+    place-items: center;
+    font-size: 25px;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 24px;
+}
+
+header p {
+    margin: 6px 0 0;
+    color: #dbeafe;
+    font-size: 14px;
+}
+
+.status {
+    padding: 9px 14px;
+    border-radius: 20px;
+    background: rgba(255,255,255,.15);
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+main {
+    max-width: 1450px;
+    padding: 25px;
+    margin: auto;
+}
+
+.intro {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 25px;
+    margin-bottom: 22px;
+}
+
+.intro h2 {
+    margin: 0 0 8px;
+    font-size: 23px;
+    color: var(--navy);
+}
+
+.intro p {
+    color: var(--muted);
+    max-width: 760px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.algorithm-tag {
+    background: #ede9fe;
+    color: #6d28d9;
+    padding: 10px 15px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.metric {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 19px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    box-shadow: 0 2px 5px rgba(15,23,42,.03);
+}
+
+.metric-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    font-size: 21px;
+}
+
+.metric-label {
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.metric-value {
+    font-size: 24px;
+    font-weight: 750;
+    color: var(--navy);
+}
+
+.workflow {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.workflow-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+}
+
+.workflow-number {
+    height: 34px;
+    width: 34px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: white;
+    background: var(--blue);
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+.workflow-item strong {
+    display: block;
+    font-size: 13px;
+}
+
+.workflow-item span {
+    color: var(--muted);
+    font-size: 11px;
+    display: block;
+    margin-top: 4px;
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.section-title h3 {
+    margin: 0;
+    color: var(--navy);
+    font-size: 17px;
+}
+
+.card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 5px rgba(15,23,42,.03);
+    min-width: 0;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr 1fr;
+    gap: 18px;
+    align-items: start;
+}
+
+.subheading {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+    margin: -7px 0 15px;
+}
+
+.dataset-counts {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 13px;
+    flex-wrap: wrap;
+}
+
+.pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 6px 9px;
+    border-radius: 6px;
+}
+
+.pill.spam {
+    color: var(--red);
+    background: var(--light-red);
+}
+
+.pill.ham {
+    color: var(--green);
+    background: var(--light-green);
+}
+
+.pill.testing {
+    color: #6d28d9;
+    background: #f3e8ff;
+}
+
+.table-wrap {
+    max-height: 390px;
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 12px;
+}
+
+th {
+    position: sticky;
+    top: 0;
+    background: #f8fafc;
+    color: #475569;
+    text-align: left;
+    font-weight: 700;
+    z-index: 1;
+}
+
+td, th {
+    padding: 11px 9px;
+    border-bottom: 1px solid #edf0f5;
+}
+
+td { line-height: 1.4; }
+
+.label {
+    display: inline-block;
+    padding: 5px 8px;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.label.spam {
+    color: #b91c1c;
+    background: #fee2e2;
+}
+
+.label.ham {
+    color: #15803d;
+    background: #dcfce7;
+}
+
+.label.test {
+    color: #6d28d9;
+    background: #f3e8ff;
+}
+
+.label.train {
+    color: #1d4ed8;
+    background: #dbeafe;
+}
+
+.button {
+    border: none;
+    border-radius: 7px;
+    padding: 11px 15px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.button:hover { filter: brightness(.93); }
+
+.primary {
+    background: var(--blue);
+    color: white;
+}
+
+.dark {
+    background: #334155;
+    color: white;
+}
+
+.light {
+    background: #eaf0fb;
+    color: #1e40af;
+}
+
+.green {
+    background: var(--green);
+    color: white;
+}
+
+.buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 15px;
+}
+
+.training-box {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    padding: 15px;
+    border-radius: 9px;
+    margin-bottom: 16px;
+}
+
+.training-state {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.state-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #94a3b8;
+}
+
+.state-dot.ready { background: var(--green); }
+
+.progress {
+    height: 8px;
+    border-radius: 10px;
+    background: #e2e8f0;
+    overflow: hidden;
+    margin-top: 13px;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--blue);
+    transition: width .5s;
+}
+
+.learning-visual {
+    border: 1px solid var(--border);
+    padding: 14px;
+    border-radius: 9px;
+    margin-top: 14px;
+}
+
+.word-row {
+    margin: 13px 0;
+}
+
+.word-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+.word-bars {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+}
+
+.word-bar {
+    height: 9px;
+    background: #e2e8f0;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.word-bar span {
+    display: block;
+    height: 100%;
+    border-radius: 5px;
+}
+
+.spam-fill { background: var(--red); }
+.ham-fill { background: var(--green); }
+
+.legend {
+    display: flex;
+    gap: 15px;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 12px;
+}
+
+.legend i {
+    width: 8px;
+    height: 8px;
+    display: inline-block;
+    border-radius: 2px;
+    margin-right: 4px;
+}
+
+.evaluation {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.eval-box {
+    padding: 13px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.eval-box strong {
+    display: block;
+    font-size: 23px;
+    color: var(--navy);
+}
+
+.eval-box span {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.matrix {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.matrix-cell {
+    text-align: center;
+    padding: 15px 7px;
+    border-radius: 7px;
+}
+
+.matrix-cell strong {
+    display: block;
+    font-size: 23px;
+    margin-bottom: 4px;
+}
+
+.matrix-cell span {
+    font-size: 10px;
+}
+
+.matrix-good { background: #dcfce7; color: #166534; }
+.matrix-bad { background: #fee2e2; color: #991b1b; }
+
+.prediction-card {
+    grid-column: 1 / -1;
+}
+
+.prediction-layout {
+    display: grid;
+    grid-template-columns: 1.1fr .9fr;
+    gap: 25px;
+}
+
+textarea {
+    width: 100%;
+    min-height: 110px;
+    resize: vertical;
+    padding: 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 13px;
+    outline: none;
+}
+
+textarea:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px #dbeafe;
+}
+
+.example-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 12px;
+}
+
+.example {
+    background: #f1f5f9;
+    color: #475569;
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    cursor: pointer;
+    border: 1px solid var(--border);
+}
+
+.example:hover {
+    background: #e0e7ff;
+    color: #1e40af;
+}
+
+.prediction-output {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 17px;
+    min-height: 200px;
+}
+
+.output-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 13px;
+}
+
+.output-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    font-size: 21px;
+    background: #e2e8f0;
+}
+
+.output-heading h4 {
+    margin: 0 0 4px;
+    font-size: 15px;
+}
+
+.output-heading p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.probability-row {
+    margin: 15px 0;
+}
+
+.probability-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+.probability-track {
+    height: 12px;
+    border-radius: 10px;
+    background: #e2e8f0;
+    overflow: hidden;
+}
+
+.probability-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 10px;
+    transition: width .5s;
+}
+
+.reasoning {
+    background: #eff6ff;
+    border-radius: 8px;
+    padding: 13px;
+    margin-top: 14px;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.reasoning strong { color: #1e40af; }
+
+.bottom-note {
+    margin-top: 20px;
+    padding: 15px 18px;
+    border-left: 4px solid var(--purple);
+    background: #f5f3ff;
+    border-radius: 7px;
+    color: #4c1d95;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+@media(max-width:1050px) {
+    .layout { grid-template-columns: 1fr 1fr; }
+    .prediction-card { grid-column: 1 / -1; }
+    .metrics { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media(max-width:700px) {
+    header { padding: 20px; }
+    .header-inner, .intro { flex-direction: column; }
+    main { padding: 15px; }
+    .layout, .prediction-layout { grid-template-columns: 1fr; }
+    .prediction-card { grid-column: auto; }
+    .workflow { grid-template-columns: 1fr 1fr; }
+    .metrics { grid-template-columns: 1fr 1fr; }
+    .algorithm-tag { white-space: normal; }
+}
+
+@media(max-width:420px) {
+    .metrics, .workflow { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="header-inner">
+        <div class="brand">
+            <div class="brand-icon">✉</div>
+            <div>
+                <h1>Machine Learning Laboratory</h1>
+                <p>Supervised Learning · Email Spam Detection</p>
+            </div>
+        </div>
+        <div class="status" id="headerStatus">● Model not trained</div>
+    </div>
+</header>
+
+<main>
+
+    <div class="intro">
+        <div>
+            <h2>Email Spam Detection System</h2>
+            <p>
+                Explore how a machine-learning model learns from labelled
+                examples, evaluates its performance, and classifies new
+                email messages using the Naive Bayes algorithm.
+            </p>
+        </div>
+        <div class="algorithm-tag">ALGORITHM: NAIVE BAYES CLASSIFIER</div>
+    </div>
+
+    <div class="metrics">
+        <div class="metric">
+            <div class="metric-icon" style="background:#dbeafe">📧</div>
+            <div>
+                <div class="metric-label">Total labelled emails</div>
+                <div class="metric-value" id="totalMetric">20</div>
+            </div>
+        </div>
+
+        <div class="metric">
+            <div class="metric-icon" style="background:#fee2e2">🚫</div>
+            <div>
+                <div class="metric-label">Spam examples</div>
+                <div class="metric-value" id="spamMetric">10</div>
+            </div>
+        </div>
+
+        <div class="metric">
+            <div class="metric-icon" style="background:#dcfce7">✓</div>
+            <div>
+                <div class="metric-label">Not spam examples</div>
+                <div class="metric-value" id="hamMetric">10</div>
+            </div>
+        </div>
+
+        <div class="metric">
+            <div class="metric-icon" style="background:#ede9fe">🎯</div>
+            <div>
+                <div class="metric-label">Model test accuracy</div>
+                <div class="metric-value" id="accuracyMetric">--</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="workflow">
+        <div class="workflow-item">
+            <div class="workflow-number">1</div>
+            <div>
+                <strong>Labelled data</strong>
+                <span>Known email categories</span>
+            </div>
+        </div>
+        <div class="workflow-item">
+            <div class="workflow-number">2</div>
+            <div>
+                <strong>Model training</strong>
+                <span>Learning word patterns</span>
+            </div>
+        </div>
+        <div class="workflow-item">
+            <div class="workflow-number">3</div>
+            <div>
+                <strong>Model evaluation</strong>
+                <span>Testing predictions</span>
+            </div>
+        </div>
+        <div class="workflow-item">
+            <div class="workflow-number">4</div>
+            <div>
+                <strong>New prediction</strong>
+                <span>Classifying unseen email</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="layout">
+
+        <!-- DATASET -->
+        <section class="card">
+            <div class="section-title">
+                <h3>01. Training Dataset</h3>
+                <span class="pill testing">20 RECORDS</span>
+            </div>
+
+            <p class="subheading">
+                Each email has a known category. The category is the
+                target label the model must learn to predict.
+            </p>
+
+            <div class="dataset-counts">
+                <span class="pill spam">● Spam: 10</span>
+                <span class="pill ham">● Not Spam: 10</span>
+                <span class="pill testing">● Test: 5</span>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Email message</th>
+                            <th>Label</th>
+                            <th>Set</th>
+                        </tr>
+                    </thead>
+                    <tbody id="datasetTable"></tbody>
+                </table>
+            </div>
+
+            <div class="bottom-note">
+                <strong>Teaching point:</strong> The labels are already
+                known before training. This is what makes the task
+                supervised learning.
+            </div>
+        </section>
+
+        <!-- TRAINING -->
+        <section class="card">
+            <div class="section-title">
+                <h3>02. Model Training</h3>
+                <span class="pill" style="background:#dbeafe;color:#1d4ed8">
+                    LEARNING ENGINE
+                </span>
+            </div>
+
+            <p class="subheading">
+                The Naive Bayes algorithm learns how frequently words
+                appear in each email category.
+            </p>
+
+            <div class="training-box">
+                <div class="training-state">
+                    <span class="state-dot" id="stateDot"></span>
+                    <span id="trainingState">Waiting for training</span>
+                </div>
+
+                <div class="progress">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+
+                <div class="buttons">
+                    <button class="button primary" onclick="trainModel()">
+                        ▶ Train Model
+                    </button>
+                    <button class="button dark" onclick="resetModel()">
+                        ↻ Reset
+                    </button>
+                </div>
+            </div>
+
+            <div class="evaluation">
+                <div class="eval-box">
+                    <strong id="trainCount">0</strong>
+                    <span>Training records</span>
+                </div>
+                <div class="eval-box">
+                    <strong id="testCount">0</strong>
+                    <span>Testing records</span>
+                </div>
+            </div>
+
+            <div class="learning-visual">
+                <div class="section-title">
+                    <h3>What the model learned</h3>
+                    <span class="small">Word frequency</span>
+                </div>
+
+                <div id="learnedWords">
+                    <p class="subheading">
+                        Train the model to visualise how words are
+                        distributed across the two categories.
+                    </p>
+                </div>
+
+                <div class="legend">
+                    <span><i style="background:#dc2626"></i>Spam</span>
+                    <span><i style="background:#16a34a"></i>Not Spam</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- EVALUATION -->
+        <section class="card">
+            <div class="section-title">
+                <h3>03. Model Evaluation</h3>
+                <span class="pill" style="background:#dcfce7;color:#166534">
+                    PERFORMANCE
+                </span>
+            </div>
+
+            <p class="subheading">
+                The trained model predicts emails it did not see during
+                training. Its answers are compared with the known labels.
+            </p>
+
+            <div class="evaluation">
+                <div class="eval-box">
+                    <strong id="correctCount">--</strong>
+                    <span>Correct predictions</span>
+                </div>
+                <div class="eval-box">
+                    <strong id="wrongCount">--</strong>
+                    <span>Incorrect predictions</span>
+                </div>
+            </div>
+
+            <h3 style="font-size:13px;margin-top:20px">
+                Prediction comparison
+            </h3>
+
+            <div class="matrix" id="confusionMatrix">
+                <div class="matrix-cell matrix-good">
+                    <strong>--</strong>
+                    <span>Correct Spam</span>
+                </div>
+                <div class="matrix-cell matrix-bad">
+                    <strong>--</strong>
+                    <span>False Spam</span>
+                </div>
+                <div class="matrix-cell matrix-bad">
+                    <strong>--</strong>
+                    <span>Missed Spam</span>
+                </div>
+                <div class="matrix-cell matrix-good">
+                    <strong>--</strong>
+                    <span>Correct Not Spam</span>
+                </div>
+            </div>
+
+            <div id="testSummary" class="bottom-note">
+                Train the model to view its test results and evaluation.
+            </div>
+        </section>
+
+        <!-- PREDICTION -->
+        <section class="card prediction-card">
+            <div class="section-title">
+                <h3>04. Classify a New Email</h3>
+                <span class="pill" style="background:#ede9fe;color:#6d28d9">
+                    LIVE PREDICTION
+                </span>
+            </div>
+
+            <p class="subheading">
+                Enter a new email message. The trained model will use
+                the patterns it learned to predict the email category.
+            </p>
+
+            <div class="prediction-layout">
+                <div>
+                    <label style="font-weight:700;font-size:13px">
+                        Email message
+                    </label>
+
+                    <textarea id="emailInput"
+                    placeholder="Example: Congratulations! You have won a free prize. Click here to claim your reward..."></textarea>
+
+                    <div class="example-list">
+                        <button class="example" onclick="loadExample('spam')">
+                            Load spam example
+                        </button>
+                        <button class="example" onclick="loadExample('ham')">
+                            Load normal email
+                        </button>
+                    </div>
+
+                    <div class="buttons">
+                        <button class="button green" onclick="predictEmail()">
+                            Classify Email →
+                        </button>
+                        <button class="button light" onclick="clearEmail()">
+                            Clear
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="prediction-output" id="predictionOutput">
+                        <div class="output-heading">
+                            <div class="output-icon">✉</div>
+                            <div>
+                                <h4>Awaiting email</h4>
+                                <p>Prediction will appear here</p>
+                            </div>
+                        </div>
+
+                        <p class="subheading">
+                            Train the model, enter an email, and click
+                            Classify Email to see the result.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <div class="bottom-note">
+        <strong>Learning objective:</strong> Understand that supervised
+        learning uses labelled examples to learn a relationship between
+        input data and known output categories. The model then applies
+        what it has learned to predict the category of new data.
+        This is a small teaching dataset, not a production spam filter.
+    </div>
+
+</main>
+
+<script>
+
+// ==================================================
+// 1. LABELLED EMAIL DATASET
+// ==================================================
+
+const emails = [
+    {id:"E01",message:"Win a free prize now click here",label:"Spam"},
+    {id:"E02",message:"Congratulations you have won cash",label:"Spam"},
+    {id:"E03",message:"Claim your free reward today",label:"Spam"},
+    {id:"E04",message:"Limited offer buy now and save",label:"Spam"},
+    {id:"E05",message:"You are selected for a free gift",label:"Spam"},
+    {id:"E06",message:"Urgent claim your money prize",label:"Spam"},
+    {id:"E07",message:"Get a free loan apply today",label:"Spam"},
+    {id:"E08",message:"Click here to win a new phone",label:"Spam"},
+    {id:"E09",message:"Exclusive offer earn money fast",label:"Spam"},
+    {id:"E10",message:"Free cash reward available now",label:"Spam"},
+
+    {id:"E11",message:"Meeting scheduled for tomorrow morning",label:"Not Spam"},
+    {id:"E12",message:"Please review the attached report",label:"Not Spam"},
+    {id:"E13",message:"Your appointment is confirmed",label:"Not Spam"},
+    {id:"E14",message:"The project meeting starts at ten",label:"Not Spam"},
+    {id:"E15",message:"Please send the assignment before Friday",label:"Not Spam"},
+    {id:"E16",message:"Your monthly account statement is ready",label:"Not Spam"},
+    {id:"E17",message:"Thank you for attending the meeting",label:"Not Spam"},
+    {id:"E18",message:"The lecture notes are attached",label:"Not Spam"},
+    {id:"E19",message:"Please confirm your office appointment",label:"Not Spam"},
+    {id:"E20",message:"The report will be shared tomorrow",label:"Not Spam"}
+];
+
+let trainingData = [];
+let testingData = [];
+let model = null;
+
+
+// ==================================================
+// 2. DATASET DISPLAY
+// ==================================================
+
+function displayDataset() {
+
+    const tbody = document.getElementById("datasetTable");
+
+    tbody.innerHTML = "";
+
+    emails.forEach((email,index) => {
+
+        const isTest = index % 4 === 0;
+
+        const tr = document.createElement("tr");
+
+        const labelClass =
+            email.label === "Spam" ? "spam" : "ham";
+
+        tr.innerHTML = `
+            <td>${email.id}</td>
+            <td>${email.message}</td>
+            <td><span class="label ${labelClass}">
+                ${email.label}
+            </span></td>
+            <td><span class="label ${isTest ? "test" : "train"}">
+                ${isTest ? "Test" : "Train"}
+            </span></td>
+        `;
+
+        tbody.appendChild(tr);
+    });
+}
+
+
+// ==================================================
+// 3. SPLIT DATASET
+// ==================================================
+
+function splitDataset() {
+
+    trainingData = emails.filter((e,i) => i % 4 !== 0);
+
+    testingData = emails.filter((e,i) => i % 4 === 0);
+}
+
+
+// ==================================================
+// 4. TEXT PROCESSING
+// ==================================================
+
+function tokenize(text) {
+
+    return text.toLowerCase()
+        .replace(/[^a-z0-9\s]/g,"")
+        .split(/\s+/)
+        .filter(word => word.length > 1);
+}
+
+
+// ==================================================
+// 5. TRAIN NAIVE BAYES
+// ==================================================
+
+function trainNaiveBayes(data) {
+
+    const classes = ["Spam","Not Spam"];
+
+    const wordCounts = {
+        "Spam": {},
+        "Not Spam": {}
+    };
+
+    const totalWords = {
+        "Spam": 0,
+        "Not Spam": 0
+    };
+
+    const documentCounts = {
+        "Spam": 0,
+        "Not Spam": 0
+    };
+
+    const vocabulary = new Set();
+
+    data.forEach(email => {
+
+        const label = email.label;
+
+        documentCounts[label]++;
+
+        tokenize(email.message).forEach(word => {
+
+            vocabulary.add(word);
+
+            wordCounts[label][word] =
+                (wordCounts[label][word] || 0) + 1;
+
+            totalWords[label]++;
+        });
+    });
+
+    return {
+        classes,
+        wordCounts,
+        totalWords,
+        documentCounts,
+        vocabulary,
+        totalDocuments: data.length
+    };
+}
+
+
+// ==================================================
+// 6. PREDICT WITH NAIVE BAYES
+// ==================================================
+
+function classifyEmail(message) {
+
+    const words = tokenize(message);
+
+    const scores = {};
+
+    const vocabularySize = model.vocabulary.size;
+
+    model.classes.forEach(label => {
+
+        let score = Math.log(
+            model.documentCounts[label] / model.totalDocuments
+        );
+
+        words.forEach(word => {
+
+            const count =
+                model.wordCounts[label][word] || 0;
+
+            const probability =
+                (count + 1) /
+                (model.totalWords[label] + vocabularySize);
+
+            score += Math.log(probability);
+        });
+
+        scores[label] = score;
+    });
+
+    const maxScore = Math.max(...Object.values(scores));
+
+    const spamScore = Math.exp(scores["Spam"] - maxScore);
+
+    const hamScore = Math.exp(scores["Not Spam"] - maxScore);
+
+    const total = spamScore + hamScore;
+
+    return {
+        label: scores["Spam"] > scores["Not Spam"]
+            ? "Spam" : "Not Spam",
+
+        spamProbability: spamScore / total * 100,
+        hamProbability: hamScore / total * 100,
+        words
+    };
+}
+
+
+// ==================================================
+// 7. MODEL TRAINING AND EVALUATION
+// ==================================================
+
+function trainModel() {
+
+    splitDataset();
+
+    model = trainNaiveBayes(trainingData);
+
+    let correct = 0;
+    let falseSpam = 0;
+    let missedSpam = 0;
+    let correctSpam = 0;
+    let correctHam = 0;
+
+    testingData.forEach(email => {
+
+        const prediction = classifyEmail(email.message);
+
+        if (prediction.label === email.label) {
+            correct++;
+
+            if (email.label === "Spam") correctSpam++;
+            else correctHam++;
+
+        } else {
+
+            if (prediction.label === "Spam") falseSpam++;
+            else missedSpam++;
+        }
+    });
+
+    const accuracy = correct / testingData.length * 100;
+
+    document.getElementById("trainCount").textContent =
+        trainingData.length;
+
+    document.getElementById("testCount").textContent =
+        testingData.length;
+
+    document.getElementById("accuracyMetric").textContent =
+        accuracy.toFixed(0) + "%";
+
+    document.getElementById("correctCount").textContent = correct;
+
+    document.getElementById("wrongCount").textContent =
+        testingData.length - correct;
+
+    document.getElementById("headerStatus").textContent =
+        "● Model trained and ready";
+
+    document.getElementById("stateDot").classList.add("ready");
+
+    document.getElementById("trainingState").textContent =
+        "Training completed successfully";
+
+    document.getElementById("progressFill").style.width = "100%";
+
+    document.getElementById("confusionMatrix").innerHTML = `
+        <div class="matrix-cell matrix-good">
+            <strong>${correctSpam}</strong>
+            <span>Correct Spam</span>
+        </div>
+        <div class="matrix-cell matrix-bad">
+            <strong>${falseSpam}</strong>
+            <span>False Spam</span>
+        </div>
+        <div class="matrix-cell matrix-bad">
+            <strong>${missedSpam}</strong>
+            <span>Missed Spam</span>
+        </div>
+        <div class="matrix-cell matrix-good">
+            <strong>${correctHam}</strong>
+            <span>Correct Not Spam</span>
+        </div>
+    `;
+
+    document.getElementById("testSummary").innerHTML = `
+        <strong>Evaluation completed</strong><br>
+        The model correctly classified ${correct} of
+        ${testingData.length} unseen test emails.
+        Accuracy: ${accuracy.toFixed(1)}%.
+    `;
+
+    displayLearnedWords();
+
+    alert("Model training and evaluation completed!");
+}
+
+
+// ==================================================
+// 8. VISUALISE LEARNED WORD PATTERNS
+// ==================================================
+
+function displayLearnedWords() {
+
+    const container = document.getElementById("learnedWords");
+
+    const words = Array.from(model.vocabulary);
+
+    const selected = words.map(word => {
+
+        const spam =
+            model.wordCounts["Spam"][word] || 0;
+
+        const ham =
+            model.wordCounts["Not Spam"][word] || 0;
+
+        return {word,spam,ham};
+    });
+
+    selected.sort((a,b) =>
+        (b.spam - b.ham) - (a.spam - a.ham)
+    );
+
+    const maxCount = Math.max(
+        1,
+        ...selected.map(x => Math.max(x.spam,x.ham))
+    );
+
+    container.innerHTML = "";
+
+    selected.slice(0,12).forEach(item => {
+
+        const row = document.createElement("div");
+
+        row.className = "word-row";
+
+        row.innerHTML = `
+            <div class="word-top">
+                <strong>${item.word}</strong>
+                <span>${item.spam} spam · ${item.ham} not spam</span>
+            </div>
+
+            <div class="word-bars">
+                <div class="word-bar">
+                    <span class="spam-fill"
+                    style="width:${item.spam/maxCount*100}%"></span>
+                </div>
+
+                <div class="word-bar">
+                    <span class="ham-fill"
+                    style="width:${item.ham/maxCount*100}%"></span>
+                </div>
+            </div>
+        `;
+
+        container.appendChild(row);
+    });
+}
+
+
+// ==================================================
+// 9. CLASSIFY A NEW EMAIL
+// ==================================================
+
+function predictEmail() {
+
+    if (!model) {
+        alert("Please train the model first.");
+        return;
+    }
+
+    const message =
+        document.getElementById("emailInput").value.trim();
+
+    if (!message) {
+        alert("Please enter an email message.");
+        return;
+    }
+
+    const result = classifyEmail(message);
+
+    const isSpam = result.label === "Spam";
+
+    const output = document.getElementById("predictionOutput");
+
+    output.innerHTML = `
+        <div class="output-heading">
+            <div class="output-icon"
+            style="background:${isSpam ? "#fee2e2" : "#dcfce7"}">
+                ${isSpam ? "🚫" : "✓"}
+            </div>
+
+            <div>
+                <h4 style="color:${isSpam ? "#b91c1c" : "#15803d"}">
+                    ${result.label.toUpperCase()}
+                </h4>
+
+                <p>Machine learning prediction</p>
+            </div>
+        </div>
+
+        <div class="probability-row">
+            <div class="probability-label">
+                <strong>Spam probability</strong>
+                <strong>${result.spamProbability.toFixed(1)}%</strong>
+            </div>
+
+            <div class="probability-track">
+                <div class="probability-fill"
+                style="width:${result.spamProbability}%;background:#dc2626">
+                </div>
+            </div>
+        </div>
+
+        <div class="probability-row">
+            <div class="probability-label">
+                <strong>Not Spam probability</strong>
+                <strong>${result.hamProbability.toFixed(1)}%</strong>
+            </div>
+
+            <div class="probability-track">
+                <div class="probability-fill"
+                style="width:${result.hamProbability}%;background:#16a34a">
+                </div>
+            </div>
+        </div>
+
+        <div class="reasoning">
+            <strong>How did the model decide?</strong><br>
+            It processed ${result.words.length} words and compared
+            their learned probabilities in the Spam and Not Spam
+            categories. The category with the higher probability
+            was selected.
+            <br><br>
+            <strong>Words processed:</strong>
+            ${result.words.join(", ") || "No recognised words"}
+        </div>
+    `;
+}
+
+
+// ==================================================
+// 10. EXAMPLE MESSAGES
+// ==================================================
+
+function loadExample(type) {
+
+    if (type === "spam") {
+        document.getElementById("emailInput").value =
+            "Congratulations you have won a free cash prize click here now to claim your reward";
+    } else {
+        document.getElementById("emailInput").value =
+            "Please review the project report and send your feedback before the meeting tomorrow";
+    }
+}
+
+
+// ==================================================
+// 11. CLEAR INPUT
+// ==================================================
+
+function clearEmail() {
+
+    document.getElementById("emailInput").value = "";
+
+    document.getElementById("predictionOutput").innerHTML = `
+        <div class="output-heading">
+            <div class="output-icon">✉</div>
+            <div>
+                <h4>Awaiting email</h4>
+                <p>Prediction will appear here</p>
+            </div>
+        </div>
+        <p class="subheading">Enter a message to classify it.</p>
+    `;
+}
+
+
+// ==================================================
+// 12. RESET MODEL
+// ==================================================
+
+function resetModel() {
+
+    model = null;
+
+    document.getElementById("trainCount").textContent = "0";
+    document.getElementById("testCount").textContent = "0";
+    document.getElementById("accuracyMetric").textContent = "--";
+
+    document.getElementById("correctCount").textContent = "--";
+    document.getElementById("wrongCount").textContent = "--";
+
+    document.getElementById("headerStatus").textContent =
+        "● Model not trained";
+
+    document.getElementById("stateDot").classList.remove("ready");
+
+    document.getElementById("trainingState").textContent =
+        "Waiting for training";
+
+    document.getElementById("progressFill").style.width = "0%";
+
+    document.getElementById("learnedWords").innerHTML = `
+        <p class="subheading">
+            Train the model to visualise how words are distributed
+            across the two categories.
+        </p>
+    `;
+
+    document.getElementById("confusionMatrix").innerHTML = `
+        <div class="matrix-cell matrix-good">
+            <strong>--</strong><span>Correct Spam</span>
+        </div>
+        <div class="matrix-cell matrix-bad">
+            <strong>--</strong><span>False Spam</span>
+        </div>
+        <div class="matrix-cell matrix-bad">
+            <strong>--</strong><span>Missed Spam</span>
+        </div>
+        <div class="matrix-cell matrix-good">
+            <strong>--</strong><span>Correct Not Spam</span>
+        </div>
+    `;
+
+    document.getElementById("testSummary").textContent =
+        "Train the model to view its test results and evaluation.";
+
+    clearEmail();
+}
+
+
+// ==================================================
+// INITIALISE
+// ==================================================
+
+displayDataset();
+
+</script>
+
+</body>
+</html>
